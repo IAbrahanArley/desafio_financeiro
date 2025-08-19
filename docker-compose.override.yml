@@ -1,0 +1,19 @@
+services:
+  app:
+    volumes:
+      - .:/var/www/html
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+
+  db:
+    ports:
+      - "5432:5432"
+
+  redis:
+    ports:
+      - "6379:6379"
+
+  webserver:
+    ports:
+      - "80:80"
