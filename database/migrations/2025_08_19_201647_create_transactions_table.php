@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('transactions', function (Blueprint $table) {
@@ -28,19 +25,9 @@ return new class extends Migration
             $table->index(['tenant_id', 'cpf']);
             $table->index(['tenant_id', 'created_at']);
             $table->index(['status', 'created_at']);
-            
-            // TODO: Chaves estrangeiras serão adicionadas depois
-            // $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
-            // $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
-            
-            // Validação de negócio será feita no código
-            // $table->check('amount > 0'); // Valor deve ser maior que zero
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('transactions');

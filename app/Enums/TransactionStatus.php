@@ -8,9 +8,6 @@ enum TransactionStatus: string
     case APPROVED = 'approved';
     case DENIED = 'denied';
 
-    /**
-     * Retorna o label em português para o status.
-     */
     public function label(): string
     {
         return match($this) {
@@ -20,9 +17,6 @@ enum TransactionStatus: string
         };
     }
 
-    /**
-     * Retorna a cor CSS para o status.
-     */
     public function color(): string
     {
         return match($this) {
@@ -32,17 +26,11 @@ enum TransactionStatus: string
         };
     }
 
-    /**
-     * Retorna todos os valores possíveis.
-     */
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
     }
 
-    /**
-     * Retorna todos os casos com labels.
-     */
     public static function options(): array
     {
         $options = [];

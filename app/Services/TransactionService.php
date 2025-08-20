@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Exceptions\TransactionException;
+use App\Enums\TransactionStatus;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -19,7 +20,7 @@ class TransactionService
                 'user_id' => $user->id,
                 'amount' => $data['amount'],
                 'cpf' => $data['cpf'],
-                'status' => 'processing',
+                'status' => TransactionStatus::PROCESSING->value,
                 'notes' => $data['notes'] ?? null,
             ]);
 
@@ -56,7 +57,7 @@ class TransactionService
             throw TransactionException::alreadyProcessed('aprovada');
         }
 
-        $transaction->update(['status' => 'approved']);
+        $transaction->update(['status' => TransactionStatus::APPROVED->value]);
         return $transaction;
     }
 
@@ -66,7 +67,7 @@ class TransactionService
             throw TransactionException::alreadyProcessed('negada');
         }
 
-        $transaction->update(['status' => 'denied']);
+        $transaction->update(['status' => TransactionStatus::DENIED->value]);
         return $transaction;
     }
 
