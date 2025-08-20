@@ -2,18 +2,18 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Tenant extends Model
 {
     use HasFactory;
 
-    /**
-     * Os atributos que são atribuíveis em massa.
-     */
+    protected $keyType = 'string';
+    public $incrementing = false;
+
     protected $fillable = [
+        'id',
         'name',
         'domain',
         'database',
@@ -21,49 +21,31 @@ class Tenant extends Model
         'data',
     ];
 
-    /**
-     * Os atributos que devem ser convertidos para tipos nativos.
-     */
     protected $casts = [
         'active' => 'boolean',
         'data' => 'array',
     ];
 
-    /**
-     * Os atributos que devem ser ocultos para arrays/JSON.
-     */
     protected $hidden = [
         'database',
     ];
 
-    /**
-     * Relacionamento com usuários.
-     */
-    public function users(): HasMany
+    public function users()
     {
         return $this->hasMany(User::class);
     }
 
-    /**
-     * Relacionamento com transações.
-     */
-    public function transactions(): HasMany
+    public function transactions()
     {
         return $this->hasMany(Transaction::class);
     }
 
-    /**
-     * Scope para tenants ativos.
-     */
     public function scopeActive($query)
     {
         return $query->where('active', true);
     }
 
-    /**
-     * Scope para buscar por domínio.
-     */
-    public function scopeByDomain($query, string $domain)
+    public function scopeByDomain($query, $domain)
     {
         return $query->where('domain', $domain);
     }

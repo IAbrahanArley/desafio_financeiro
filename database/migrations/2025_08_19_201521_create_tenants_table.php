@@ -12,15 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tenants', function (Blueprint $table) {
-            $table->id();
-            $table->string('name'); // Nome da empresa/loja
-            $table->string('domain')->unique(); // Domínio único para identificação
-            $table->string('database')->unique(); // Nome do banco de dados do tenant
-            $table->boolean('active')->default(true); // Status ativo/inativo
-            $table->json('data')->nullable(); // Dados adicionais do tenant
+            $table->string('id')->primary();
+            $table->string('name'); 
+            $table->string('domain')->unique(); 
+            $table->string('database')->unique(); 
+            $table->boolean('active')->default(true); 
+            $table->json('data')->nullable(); 
             $table->timestamps();
             
-            // Índices para performance
             $table->index(['domain', 'active']);
             $table->index(['database', 'active']);
         });
