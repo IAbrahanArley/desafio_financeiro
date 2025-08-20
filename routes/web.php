@@ -3,5 +3,13 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return response()->file(public_path('index.html'));
+});
+
+Route::get('/dashboard', function () {
+    return response()->file(public_path('dashboard.html'));
+});
+
+Route::fallback(function () {
+    return response()->json(['error' => 'Not Found'], 404);
 });

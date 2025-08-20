@@ -16,9 +16,9 @@ class UpdateTransactionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'amount' => 'sometimes|required|numeric|min:0.01|max:99999999.99',
-            'cpf' => 'sometimes|required|string|size:14|regex:/^\d{3}\.\d{3}\.\d{3}-\d{2}$/',
-            'status' => 'sometimes|required|in:processing,approved,denied',
+            'amount' => 'sometimes|numeric|min:0.01|max:99999999.99',
+            'cpf' => 'sometimes|string|size:14|regex:/^\d{3}\.\d{3}\.\d{3}-\d{2}$/',
+            'status' => 'sometimes|in:processing,approved,denied',
             'notes' => 'nullable|string|max:1000',
         ];
     }

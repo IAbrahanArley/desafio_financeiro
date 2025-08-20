@@ -74,12 +74,16 @@ class TransactionService
     private function uploadDocument(Transaction $transaction, UploadedFile $document, string $tenantId): void
     {
         try {
-            $path = $document->store(
-                "tenants/{$tenantId}/documents/{$transaction->id}",
-                'local'
-            );
+            $directory = "tenants/{$tenantId}/documents/{$transaction->id}";
+            
+            if (!Storage::disk('local')->exists($directory)) {
+                Storage::disk('local')->makeDirectory($directory);
+            }
+            
+            $path = $document->store($directory, 'local');
             
             $transaction->update(['document_path' => $path]);
+            
         } catch (\Exception $e) {
             throw TransactionException::documentUploadFailed();
         }

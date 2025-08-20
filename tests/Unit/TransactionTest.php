@@ -38,7 +38,7 @@ class TransactionTest extends TestCase
         ]);
     }
 
-    public function it_can_create_transaction_with_valid_data()
+    public function test_it_can_create_transaction_with_valid_data()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -60,7 +60,7 @@ class TransactionTest extends TestCase
         $this->assertEquals($this->user->id, $transaction->user_id);
     }
 
-    public function it_has_correct_relationships()
+    public function test_it_has_correct_relationships()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -76,7 +76,7 @@ class TransactionTest extends TestCase
         $this->assertEquals($this->tenant->id, $transaction->tenant->id);
     }
 
-    public function it_has_correct_status_scopes()
+    public function test_it_has_correct_status_scopes()
     {
         Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -99,7 +99,7 @@ class TransactionTest extends TestCase
         $this->assertEquals(0, Transaction::where('status', TransactionStatus::DENIED->value)->count());
     }
 
-    public function it_has_correct_tenant_scope()
+    public function test_it_has_correct_tenant_scope()
     {
         $tenant2 = Tenant::create([
             'id' => 'tenant-002',
@@ -129,7 +129,7 @@ class TransactionTest extends TestCase
         $this->assertEquals(1, Transaction::where('tenant_id', $tenant2->id)->count());
     }
 
-    public function it_has_correct_user_scope()
+    public function test_it_has_correct_user_scope()
     {
         $user2 = User::create([
             'name' => 'Usuário 2',
@@ -160,7 +160,7 @@ class TransactionTest extends TestCase
         $this->assertEquals(1, Transaction::where('user_id', $user2->id)->count());
     }
 
-    public function it_has_correct_status_helper_methods()
+    public function test_it_has_correct_status_helper_methods()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -181,7 +181,7 @@ class TransactionTest extends TestCase
         $this->assertFalse($transaction->isDenied());
     }
 
-    public function it_formats_amount_correctly()
+    public function test_it_formats_amount_correctly()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -194,7 +194,7 @@ class TransactionTest extends TestCase
         $this->assertEquals('R$ 1.234,56', $transaction->formatted_amount);
     }
 
-    public function it_formats_cpf_correctly()
+    public function test_it_formats_cpf_correctly()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -207,7 +207,7 @@ class TransactionTest extends TestCase
         $this->assertEquals('123.456.789-01', $transaction->formatted_cpf);
     }
 
-    public function it_implements_soft_deletes()
+    public function test_it_implements_soft_deletes()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,

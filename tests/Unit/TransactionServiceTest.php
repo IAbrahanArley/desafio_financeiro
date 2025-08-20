@@ -57,7 +57,7 @@ class TransactionServiceTest extends TestCase
         $this->service = new TransactionService();
     }
 
-    public function it_can_create_transaction_with_valid_data()
+    public function test_it_can_create_transaction_with_valid_data()
     {
         $data = [
             'amount' => 150.50,
@@ -75,7 +75,7 @@ class TransactionServiceTest extends TestCase
         $this->assertEquals($this->tenant->id, $transaction->tenant_id);
     }
 
-    public function it_can_create_transaction_with_document()
+    public function test_it_can_create_transaction_with_document()
     {
         $data = [
             'amount' => 200.00,
@@ -90,7 +90,7 @@ class TransactionServiceTest extends TestCase
         $this->assertStringContainsString('tenants/tenant-001/documents', $transaction->document_path);
     }
 
-    public function it_can_update_transaction()
+    public function test_it_can_update_transaction()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -111,7 +111,7 @@ class TransactionServiceTest extends TestCase
         $this->assertEquals('Valor atualizado', $updatedTransaction->notes);
     }
 
-    public function it_can_delete_transaction_with_soft_delete()
+    public function test_it_can_delete_transaction_with_soft_delete()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -127,7 +127,7 @@ class TransactionServiceTest extends TestCase
         $this->assertSoftDeleted('transactions', ['id' => $transaction->id]);
     }
 
-    public function it_can_approve_transaction()
+    public function test_it_can_approve_transaction()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -142,7 +142,7 @@ class TransactionServiceTest extends TestCase
         $this->assertEquals(TransactionStatus::APPROVED->value, $approvedTransaction->status);
     }
 
-    public function it_cannot_approve_already_approved_transaction()
+    public function test_it_cannot_approve_already_approved_transaction()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -158,7 +158,7 @@ class TransactionServiceTest extends TestCase
         $this->service->approveTransaction($transaction);
     }
 
-    public function it_can_deny_transaction()
+    public function test_it_can_deny_transaction()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -173,7 +173,7 @@ class TransactionServiceTest extends TestCase
         $this->assertEquals(TransactionStatus::DENIED->value, $deniedTransaction->status);
     }
 
-    public function it_cannot_deny_already_denied_transaction()
+    public function test_it_cannot_deny_already_denied_transaction()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -189,7 +189,7 @@ class TransactionServiceTest extends TestCase
         $this->service->denyTransaction($transaction);
     }
 
-    public function it_can_check_user_permissions()
+    public function test_it_can_check_user_permissions()
     {
         $transaction = Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -203,7 +203,7 @@ class TransactionServiceTest extends TestCase
         $this->assertTrue($this->service->canUserModifyTransaction($transaction, $this->admin));
     }
 
-    public function it_cannot_modify_transaction_from_other_user()
+    public function test_it_cannot_modify_transaction_from_other_user()
     {
         $otherUser = User::create([
             'name' => 'Outro Usuário',
@@ -225,7 +225,7 @@ class TransactionServiceTest extends TestCase
         $this->assertFalse($this->service->canUserModifyTransaction($transaction, $otherUser));
     }
 
-    public function it_can_get_transactions_with_filters()
+    public function test_it_can_get_transactions_with_filters()
     {
         Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -250,7 +250,7 @@ class TransactionServiceTest extends TestCase
         $this->assertEquals(TransactionStatus::PROCESSING->value, $result->first()->status);
     }
 
-    public function it_can_search_transactions_by_cpf()
+    public function test_it_can_search_transactions_by_cpf()
     {
         Transaction::create([
             'tenant_id' => $this->tenant->id,
@@ -275,7 +275,7 @@ class TransactionServiceTest extends TestCase
         $this->assertEquals('111.222.333-44', $result->first()->cpf);
     }
 
-    public function it_returns_paginated_results()
+    public function test_it_returns_paginated_results()
     {
         for ($i = 1; $i <= 20; $i++) {
             Transaction::create([
@@ -294,7 +294,7 @@ class TransactionServiceTest extends TestCase
         $this->assertEquals(2, $result->lastPage());
     }
 
-    public function it_orders_transactions_by_created_at_desc()
+    public function test_it_orders_transactions_by_created_at_desc()
     {
         $oldTransaction = Transaction::create([
             'tenant_id' => $this->tenant->id,

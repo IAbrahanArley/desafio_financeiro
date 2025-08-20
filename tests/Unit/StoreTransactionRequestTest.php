@@ -19,7 +19,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->request = new StoreTransactionRequest();
     }
 
-    public function it_passes_validation_with_valid_data()
+    public function test_it_passes_validation_with_valid_data()
     {
         $data = [
             'amount' => '150.50',
@@ -32,7 +32,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->assertTrue($validator->passes());
     }
 
-    public function it_fails_validation_without_amount()
+    public function test_it_fails_validation_without_amount()
     {
         $data = [
             'cpf' => '123.456.789-01',
@@ -44,7 +44,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->assertTrue($validator->errors()->has('amount'));
     }
 
-    public function it_fails_validation_with_invalid_amount()
+    public function test_it_fails_validation_with_invalid_amount()
     {
         $data = [
             'amount' => '0',
@@ -57,7 +57,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->assertTrue($validator->errors()->has('amount'));
     }
 
-    public function it_fails_validation_with_negative_amount()
+    public function test_it_fails_validation_with_negative_amount()
     {
         $data = [
             'amount' => '-50.00',
@@ -70,7 +70,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->assertTrue($validator->errors()->has('amount'));
     }
 
-    public function it_fails_validation_without_cpf()
+    public function test_it_fails_validation_without_cpf()
     {
         $data = [
             'amount' => '150.50',
@@ -82,7 +82,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->assertTrue($validator->errors()->has('cpf'));
     }
 
-    public function it_fails_validation_with_invalid_cpf_format()
+    public function test_it_fails_validation_with_invalid_cpf_format()
     {
         $data = [
             'amount' => '150.50',
@@ -95,7 +95,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->assertTrue($validator->errors()->has('cpf'));
     }
 
-    public function it_fails_validation_with_wrong_cpf_length()
+    public function test_it_fails_validation_with_wrong_cpf_length()
     {
         $data = [
             'amount' => '150.50',
@@ -108,7 +108,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->assertTrue($validator->errors()->has('cpf'));
     }
 
-    public function it_passes_validation_with_valid_document()
+    public function test_it_passes_validation_with_valid_document()
     {
         $data = [
             'amount' => '150.50',
@@ -121,7 +121,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->assertTrue($validator->passes());
     }
 
-    public function it_passes_validation_without_optional_fields()
+    public function test_it_passes_validation_without_optional_fields()
     {
         $data = [
             'amount' => '150.50',
@@ -133,7 +133,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->assertTrue($validator->passes());
     }
 
-    public function it_fails_validation_with_notes_too_long()
+    public function test_it_fails_validation_with_notes_too_long()
     {
         $data = [
             'amount' => '150.50',
@@ -147,7 +147,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->assertTrue($validator->errors()->has('notes'));
     }
 
-    public function it_has_correct_custom_messages()
+    public function test_it_has_correct_custom_messages()
     {
         $messages = $this->request->messages();
         
@@ -158,7 +158,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->assertArrayHasKey('notes.max', $messages);
     }
 
-    public function it_has_correct_custom_attributes()
+    public function test_it_has_correct_custom_attributes()
     {
         $attributes = $this->request->attributes();
         
@@ -167,7 +167,7 @@ class StoreTransactionRequestTest extends TestCase
         $this->assertEquals('observações', $attributes['notes']);
     }
 
-    public function it_authorizes_request()
+    public function test_it_authorizes_request()
     {
         $this->assertTrue($this->request->authorize());
     }

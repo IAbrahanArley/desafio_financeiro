@@ -1,23 +1,22 @@
-FROM php:8.3-fpm-alpine
+FROM php:8.3-fpm
 
-RUN apk --no-cache add \
-    bash \
+RUN apt-get update && apt-get install -y \
     git \
     curl \
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
     zip \
     unzip \
-    libpng-dev \
-    libjpeg-turbo-dev \
-    freetype-dev \
-    oniguruma-dev \
-    libxml2-dev \
-    postgresql-dev \
-    icu-dev \
-    && docker-php-ext-install pdo pdo_pgsql mbstring exif pcntl bcmath gd intl
-
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+    libzip-dev \
+    libpq-dev \
+    && docker-php-ext-install pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd zip \
+    && pecl install redis \
+    && docker-php-ext-enable redis
 
 WORKDIR /var/www/html
+
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 RUN chown -R www-data:www-data /var/www/html
 

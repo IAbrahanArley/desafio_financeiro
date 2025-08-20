@@ -42,7 +42,7 @@ class AuthServiceTest extends TestCase
         $this->service = new AuthService();
     }
 
-    public function it_can_login_with_valid_credentials()
+    public function test_it_can_login_with_valid_credentials()
     {
         $result = $this->service->login('teste@empresa.com', '123456');
 
@@ -55,7 +55,7 @@ class AuthServiceTest extends TestCase
         $this->assertEquals($this->tenant->id, $result['user']->tenant->id);
     }
 
-    public function it_cannot_login_with_invalid_email()
+    public function test_it_cannot_login_with_invalid_email()
     {
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('Credenciais inválidas');
@@ -63,7 +63,7 @@ class AuthServiceTest extends TestCase
         $this->service->login('email_invalido@empresa.com', '123456');
     }
 
-    public function it_cannot_login_with_invalid_password()
+    public function test_it_cannot_login_with_invalid_password()
     {
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('Credenciais inválidas');
@@ -71,7 +71,7 @@ class AuthServiceTest extends TestCase
         $this->service->login('teste@empresa.com', 'senha_errada');
     }
 
-    public function it_cannot_login_with_inactive_user()
+    public function test_it_cannot_login_with_inactive_user()
     {
         $this->user->update(['active' => false]);
 
@@ -81,7 +81,7 @@ class AuthServiceTest extends TestCase
         $this->service->login('teste@empresa.com', '123456');
     }
 
-    public function it_cannot_login_with_inactive_tenant()
+    public function test_it_cannot_login_with_inactive_tenant()
     {
         $this->tenant->update(['active' => false]);
 
@@ -91,7 +91,7 @@ class AuthServiceTest extends TestCase
         $this->service->login('teste@empresa.com', '123456');
     }
 
-    public function it_cannot_login_with_user_without_tenant()
+    public function test_it_cannot_login_with_user_without_tenant()
     {
         $this->tenant->update(['active' => false]);
 
@@ -101,7 +101,7 @@ class AuthServiceTest extends TestCase
         $this->service->login('teste@empresa.com', '123456');
     }
 
-    public function it_can_logout_user()
+    public function test_it_can_logout_user()
     {
         $token = $this->user->createToken('test-token')->plainTextToken;
         
@@ -117,7 +117,7 @@ class AuthServiceTest extends TestCase
         ]);
     }
 
-    public function it_can_get_user_data()
+    public function test_it_can_get_user_data()
     {
         $userData = $this->service->me($this->user);
 
@@ -127,7 +127,7 @@ class AuthServiceTest extends TestCase
         $this->assertEquals($this->tenant->name, $userData->tenant->name);
     }
 
-    public function it_can_refresh_user_token()
+    public function test_it_can_refresh_user_token()
     {
         $oldToken = $this->user->createToken('old-token')->plainTextToken;
         
@@ -147,7 +147,7 @@ class AuthServiceTest extends TestCase
         ]);
     }
 
-    public function it_creates_unique_tokens_for_different_users()
+    public function test_it_creates_unique_tokens_for_different_users()
     {
         $user2 = User::create([
             'name' => 'Usuário 2',
@@ -164,7 +164,7 @@ class AuthServiceTest extends TestCase
         $this->assertNotEquals($result1['token'], $result2['token']);
     }
 
-    public function it_loads_tenant_relationship_on_login()
+    public function test_it_loads_tenant_relationship_on_login()
     {
         $result = $this->service->login('teste@empresa.com', '123456');
 
@@ -172,7 +172,7 @@ class AuthServiceTest extends TestCase
         $this->assertEquals($this->tenant->name, $result['user']->tenant->name);
     }
 
-    public function it_loads_tenant_relationship_on_me()
+    public function test_it_loads_tenant_relationship_on_me()
     {
         $userData = $this->service->me($this->user);
 

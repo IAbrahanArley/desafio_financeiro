@@ -121,6 +121,7 @@ class TransactionController extends Controller
             }
 
             $data = $request->validated();
+            
             $transaction = $this->transactionService->updateTransaction($transaction, $data, $user);
 
             return response()->json([
