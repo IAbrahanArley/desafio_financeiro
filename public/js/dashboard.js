@@ -3,58 +3,57 @@ let currentFilters = {};
 let currentPerPage = 10;
 
 document.addEventListener("DOMContentLoaded", function () {
-    loadTransactions(1);
+    checkAuth();
+    setupEventListeners();
+});
 
-    document
-        .getElementById("searchBtn")
-        .addEventListener("click", performSearch);
-    document
-        .getElementById("searchInput")
-        .addEventListener("keypress", function (e) {
+function setupEventListeners() {
+    const createBtn = document.getElementById("createTransactionBtn");
+    const searchBtn = document.getElementById("searchBtn");
+    const searchInput = document.getElementById("searchInput");
+    const form = document.getElementById("transactionForm");
+    const closeBtn = document.querySelector(".close");
+    const perPageSelect = document.getElementById("perPageSelect");
+
+    if (createBtn) {
+        createBtn.addEventListener("click", () => {
+            openTransactionModal();
+        });
+    }
+
+    if (searchBtn) {
+        searchBtn.addEventListener("click", () => {
+            performSearch();
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener("keypress", (e) => {
             if (e.key === "Enter") {
                 performSearch();
             }
         });
+    }
 
-    document
-        .getElementById("perPageSelect")
-        .addEventListener("change", function (e) {
-            currentPerPage = parseInt(e.target.value);
-            loadTransactions(1, currentFilters);
-        });
-
-    document
-        .getElementById("createTransactionBtn")
-        .addEventListener("click", function () {
-            openTransactionModal();
-        });
-});
-
-function setupEventListeners() {
-    document
-        .getElementById("createTransactionBtn")
-        .addEventListener("click", () => {
-            openTransactionModal();
-        });
-
-    document.getElementById("searchBtn").addEventListener("click", () => {
-        performSearch();
-    });
-
-    document.getElementById("searchInput").addEventListener("keypress", (e) => {
-        if (e.key === "Enter") {
-            performSearch();
-        }
-    });
-
-    document
-        .getElementById("transactionForm")
-        .addEventListener("submit", (e) => {
+    if (form) {
+        form.addEventListener("submit", (e) => {
             e.preventDefault();
             saveTransaction();
         });
+    }
 
-    document.querySelector(".close").addEventListener("click", closeModal);
+    if (closeBtn) {
+        closeBtn.addEventListener("click", () => {
+            closeModal();
+        });
+    }
+
+    if (perPageSelect) {
+        perPageSelect.addEventListener("change", function (e) {
+            currentPerPage = parseInt(e.target.value);
+            loadTransactions(1, currentFilters);
+        });
+    }
 
     window.addEventListener("click", (e) => {
         if (e.target.classList.contains("modal")) {
@@ -65,10 +64,13 @@ function setupEventListeners() {
 
 function checkAuth() {
     const token = localStorage.getItem("authToken");
-    console.log("Token encontrado:", !!token);
+
     if (!token) {
         window.location.href = "/index.html";
+        return;
     }
+
+    loadTransactions(1);
 }
 
 async function loadTransactions(page = 1, filters = {}) {
@@ -87,7 +89,6 @@ async function loadTransactions(page = 1, filters = {}) {
         });
 
         const url = `${API_BASE_URL}/transactions?${queryParams}`;
-        console.log("Fazendo requisição para:", url);
 
         const response = await fetch(url, {
             headers: {
@@ -114,7 +115,7 @@ async function loadTransactions(page = 1, filters = {}) {
             );
         }
     } catch (error) {
-        console.error("Erro de conexão:", error);
+        console.error("Erro ao carregar transações:", error);
         showError("Erro de conexão: " + error.message);
     }
 }
@@ -260,6 +261,11 @@ function openTransactionModal(transaction = null) {
     const title = document.getElementById("modalTitle");
     const form = document.getElementById("transactionForm");
 
+    if (!modal || !title || !form) {
+        console.error("❌ Elementos do modal não encontrados!");
+        return;
+    }
+
     title.textContent = transaction ? "Editar Transação" : "Nova Transação";
 
     if (transaction) {
@@ -316,6 +322,14 @@ async function saveTransaction() {
             body: requestBody,
         });
 
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error("Erro na resposta:", errorText);
+            throw new Error(
+                `HTTP ${response.status}: ${response.statusText} - ${errorText}`
+            );
+        }
+
         const data = await response.json();
 
         if (data.success) {
@@ -327,10 +341,12 @@ async function saveTransaction() {
                     : "Transação criada com sucesso!"
             );
         } else {
+            console.error("❌ Erro na resposta da API:", data);
             showError(data.message || "Erro ao salvar transação");
         }
     } catch (error) {
-        showError("Erro de conexão");
+        console.error("❌ Erro completo:", error);
+        showError("Erro de conexão: " + error.message);
     }
 }
 

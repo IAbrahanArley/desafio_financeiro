@@ -9,9 +9,12 @@ use App\Enums\TransactionStatus;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 
 class TransactionService
 {
+    private const CACHE_TTL = 300; // 5 minutos
+
     public function createTransaction(array $data, User $user, ?UploadedFile $document = null): Transaction
     {
         return DB::transaction(function () use ($data, $user, $document) {
@@ -28,6 +31,8 @@ class TransactionService
                 $this->uploadDocument($transaction, $document, $user->tenant_id);
             }
 
+            $this->clearTransactionCache($user->tenant_id);
+
             return $transaction->load('user:id,name,email');
         });
     }
@@ -36,6 +41,9 @@ class TransactionService
     {
         return DB::transaction(function () use ($transaction, $data, $user) {
             $transaction->update($data);
+            
+            $this->clearTransactionCache($user->tenant_id);
+            
             return $transaction->load('user:id,name,email');
         });
     }
@@ -47,7 +55,11 @@ class TransactionService
                 Storage::disk('local')->delete($transaction->document_path);
             }
 
-            return $transaction->delete();
+            $deleted = $transaction->delete();
+            
+            $this->clearTransactionCache($transaction->tenant_id);
+            
+            return $deleted;
         });
     }
 
@@ -58,6 +70,9 @@ class TransactionService
         }
 
         $transaction->update(['status' => TransactionStatus::APPROVED->value]);
+        
+        $this->clearTransactionCache($transaction->tenant_id);
+        
         return $transaction;
     }
 
@@ -68,7 +83,23 @@ class TransactionService
         }
 
         $transaction->update(['status' => TransactionStatus::DENIED->value]);
+        
+        // Limpar cache
+        $this->clearTransactionCache($transaction->tenant_id);
+        
         return $transaction;
+    }
+
+    public function findTransactionById(string $id, User $user): ?Transaction
+    {
+        $cacheKey = "transaction_{$id}_{$user->tenant_id}";
+        
+        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($id, $user) {
+            return Transaction::with(['user:id,name,email'])
+                ->where('id', $id)
+                ->where('tenant_id', $user->tenant_id)
+                ->first();
+        });
     }
 
     private function uploadDocument(Transaction $transaction, UploadedFile $document, string $tenantId): void
@@ -76,8 +107,9 @@ class TransactionService
         try {
             $directory = "tenants/{$tenantId}/documents/{$transaction->id}";
             
+            // Otimização: criar diretório apenas se não existir
             if (!Storage::disk('local')->exists($directory)) {
-                Storage::disk('local')->makeDirectory($directory);
+                Storage::disk('local')->makeDirectory($directory, 0755, true);
             }
             
             $path = $document->store($directory, 'local');
@@ -96,24 +128,40 @@ class TransactionService
 
     public function getTransactionsWithFilters(User $user, array $filters = []): \Illuminate\Contracts\Pagination\LengthAwarePaginator
     {
-        $query = Transaction::query()
-            ->with(['user:id,name,email'])
-            ->where('tenant_id', $user->tenant_id);
+        $cacheKey = "transactions_{$user->tenant_id}_" . md5(serialize($filters));
+        
+        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($user, $filters) {
+            $query = Transaction::query()
+                ->with(['user:id,name,email'])
+                ->where('tenant_id', $user->tenant_id);
 
-        if (isset($filters['status'])) {
-            $query->where('status', $filters['status']);
+            if (isset($filters['status'])) {
+                $query->where('status', $filters['status']);
+            }
+
+            if (isset($filters['search'])) {
+                $search = $filters['search'];
+                $query->where(function ($q) use ($search) {
+                    $q->where('cpf', 'like', "%{$search}%")
+                      ->orWhere('notes', 'like', "%{$search}%");
+                });
+            }
+
+            $query->orderBy('created_at', 'desc');
+
+            return $query->paginate($filters['per_page'] ?? 15);
+        });
+    }
+
+    private function clearTransactionCache(string $tenantId): void
+    {
+        // Limpar cache de transações do tenant
+        Cache::forget("transactions_{$tenantId}_" . md5(serialize([])));
+        
+        // Limpar cache de filtros específicos
+        $filters = ['status' => 'processing', 'status' => 'approved', 'status' => 'denied'];
+        foreach ($filters as $filter) {
+            Cache::forget("transactions_{$tenantId}_" . md5(serialize($filter)));
         }
-
-        if (isset($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->where('cpf', 'like', "%{$search}%")
-                  ->orWhere('notes', 'like', "%{$search}%");
-            });
-        }
-
-        $query->orderBy('created_at', 'desc');
-
-        return $query->paginate($filters['per_page'] ?? 15);
     }
 }

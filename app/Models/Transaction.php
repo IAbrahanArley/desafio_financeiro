@@ -24,30 +24,29 @@ class Transaction extends Model
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     protected $hidden = [
         'deleted_at',
     ];
 
+    // Relacionamentos otimizados
     public function tenant(): BelongsTo
     {
-        return $this->belongsTo(Tenant::class);
+        return $this->belongsTo(Tenant::class)->select(['id', 'name']);
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->select(['id', 'name', 'email']);
     }
     
+    // Scopes otimizados apenas para os mais usados
     public function scopeByTenant($query, string $tenantId)
     {
         return $query->where('tenant_id', $tenantId);
-    }
-
-    public function scopeByUser($query, string $userId)
-    {
-        return $query->where('user_id', $userId);
     }
 
     public function scopeByStatus($query, string $status)
@@ -55,21 +54,7 @@ class Transaction extends Model
         return $query->where('status', $status);
     }
 
-    public function scopeProcessing($query)
-    {
-        return $query->where('status', 'processing');
-    }
-
-    public function scopeApproved($query)
-    {
-        return $query->where('status', 'approved');
-    }
-
-    public function scopeDenied($query)
-    {
-        return $query->where('status', 'denied');
-    }
-
+    // Métodos de status otimizados
     public function isProcessing(): bool
     {
         return $this->status === TransactionStatus::PROCESSING->value;
@@ -85,6 +70,7 @@ class Transaction extends Model
         return $this->status === TransactionStatus::DENIED->value;
     }
 
+    // Accessors otimizados
     public function getFormattedAmountAttribute(): string
     {
         return 'R$ ' . number_format($this->amount, 2, ',', '.');
@@ -97,5 +83,24 @@ class Transaction extends Model
                substr($cpf, 3, 3) . '.' . 
                substr($cpf, 6, 3) . '-' . 
                substr($cpf, 9, 2);
+    }
+
+    // Boot method para otimizações
+    protected static function boot()
+    {
+        parent::boot();
+
+        // Limpar cache quando modelo for atualizado
+        static::saved(function ($transaction) {
+            if (method_exists(app(), 'make') && app()->bound('cache')) {
+                app('cache')->forget("transaction_{$transaction->id}_{$transaction->tenant_id}");
+            }
+        });
+
+        static::deleted(function ($transaction) {
+            if (method_exists(app(), 'make') && app()->bound('cache')) {
+                app('cache')->forget("transaction_{$transaction->id}_{$transaction->tenant_id}");
+            }
+        });
     }
 }

@@ -11,5 +11,9 @@ Route::get('/dashboard', function () {
 });
 
 Route::fallback(function () {
+    if (request()->is('api/*')) {
+        return response()->json(['error' => 'API endpoint not found'], 404);
+    }
+    
     return response()->json(['error' => 'Not Found'], 404);
 });

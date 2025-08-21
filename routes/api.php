@@ -8,15 +8,15 @@ use App\Http\Controllers\TenantController;
 
 Route::prefix('v1')->group(function () {
     
+    Route::get('/tenants', [TenantController::class, 'index']);
+    Route::get('/tenants/{id}', [TenantController::class, 'show']);
+    
     Route::prefix('auth')->group(function () {
         Route::post('/login', [AuthController::class, 'login']);
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
         Route::post('/refresh', [AuthController::class, 'refresh']);
     });
-    
-    Route::get('/tenants', [TenantController::class, 'index']);
-    Route::get('/tenants/{id}', [TenantController::class, 'show']);
     
     Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('transactions', TransactionController::class);

@@ -74,10 +74,7 @@ class TransactionController extends Controller
         try {
             $user = Auth::user();
             
-            $transaction = Transaction::with(['user:id,name,email'])
-                ->where('id', $id)
-                ->where('tenant_id', $user->tenant_id)
-                ->first();
+            $transaction = $this->transactionService->findTransactionById($id, $user);
 
             if (!$transaction) {
                 throw TransactionException::notFound($id);
@@ -108,9 +105,7 @@ class TransactionController extends Controller
         try {
             $user = Auth::user();
             
-            $transaction = Transaction::where('id', $id)
-                ->where('tenant_id', $user->tenant_id)
-                ->first();
+            $transaction = $this->transactionService->findTransactionById($id, $user);
 
             if (!$transaction) {
                 throw TransactionException::notFound($id);
@@ -150,9 +145,7 @@ class TransactionController extends Controller
         try {
             $user = Auth::user();
             
-            $transaction = Transaction::where('id', $id)
-                ->where('tenant_id', $user->tenant_id)
-                ->first();
+            $transaction = $this->transactionService->findTransactionById($id, $user);
 
             if (!$transaction) {
                 throw TransactionException::notFound($id);
@@ -193,9 +186,7 @@ class TransactionController extends Controller
                 throw TransactionException::unauthorized();
             }
 
-            $transaction = Transaction::where('id', $id)
-                ->where('tenant_id', $user->tenant_id)
-                ->first();
+            $transaction = $this->transactionService->findTransactionById($id, $user);
 
             if (!$transaction) {
                 throw TransactionException::notFound($id);
@@ -233,9 +224,7 @@ class TransactionController extends Controller
                 throw TransactionException::unauthorized();
             }
 
-            $transaction = Transaction::where('id', $id)
-                ->where('tenant_id', $user->tenant_id)
-                ->first();
+            $transaction = $this->transactionService->findTransactionById($id, $user);
 
             if (!$transaction) {
                 throw TransactionException::notFound($id);
